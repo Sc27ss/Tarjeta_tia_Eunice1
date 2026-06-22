@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños, Tía Eunice</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #F9F7F2;
+            --text-color: #4A4A4A;
+            --accent-rose: #D4A5A5;
+            --accent-gold: #C5A065;
+            --card-bg: #FFFFFF;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Poppins', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding: 2rem 1rem 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            flex-grow: 1;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes sheen {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .animate-entry {
+            opacity: 0;
+            animation: fadeInUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+
+        /* Header Image */
+        .header-image-container {
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(197, 160, 101, 0.3);
+        }
+
+        .header-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Typography */
+        h1 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .sheen-text {
+            background: linear-gradient(110deg, var(--text-color) 45%, var(--accent-gold) 50%, var(--text-color) 55%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: sheen 4s linear infinite;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-gold));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1rem;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 1rem auto;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 165, 165, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(212, 165, 165, 0.6);
+        }
+
+        .btn.hidden {
+            display: none;
+        }
+
+        /* Message Card */
+        .message-card {
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.04);
+            margin: 2rem auto;
+            position: relative;
+            border-top: 3px solid var(--accent-rose);
+            max-width: 500px;
+            display: none;
+            text-align: left;
+        }
+
+        .message-card.visible {
+            display: block;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .message-card::before {
+            content: """;
+            font-family: var(--font-serif);
+            font-size: 5rem;
+            color: var(--accent-rose);
+            opacity: 0.2;
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            line-height: 1;
+        }
+
+        .message-text {
+            font-size: 1.05rem;
+            color: #555;
+            line-height: 1.8;
+            min-height: 150px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: var(--accent-rose);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .signature {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--text-color);
+            margin-top: 2rem;
+            display: block;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .signature.visible {
+            opacity: 1;
+        }
+
+        .signature-name {
+            display: block;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Bottom Photo */
+        .bottom-photo-container {
+            margin-top: 3rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 2px solid var(--accent-gold);
+            display: none;
+        }
+
+        .bottom-photo-container.visible {
+            display: block;
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .bottom-photo {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Countdown Timer */
+        .countdown-section {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin: 2rem auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .countdown-title {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .timer-display {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            border-radius: 8px;
+            min-width: 80px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .time-value {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--accent-rose);
+            line-height: 1;
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-top: 0.5rem;
+        }
+
+        .final-message {
+            display: none;
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--accent-rose);
+            margin-top: 1rem;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(197, 160, 101, 0.2);
+            font-size: 0.9rem;
+            color: #888;
+            font-family: var(--font-sans);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .message-card { padding: 2rem 1.5rem; }
+            .timer-display { gap: 0.8rem; }
+            .time-box { min-width: 65px; padding: 0.8rem; }
+            .time-value { font-size: 2rem; }
+            .btn { padding: 0.9rem 2rem; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header Image -->
+        <div class="header-image-container animate-entry">
+            <img src="https://image.qwenlm.ai/public_source/e54cbe6f-c488-4763-9028-6511a169f136/1399f5c99-a22c-4d1c-8a23-6b68511792f1.png" alt="Flores elegantes" class="header-image">
+        </div>
+
+        <h1 class="animate-entry delay-1">
+            ¡Feliz Cumpleaños,<br>
+            <span class="sheen-text">Tía Eunice</span>!
+        </h1>
+
+        <!-- Reveal Message Button -->
+        <button id="revealBtn" class="btn animate-entry delay-2">
+            ✨ Ver Mensaje ✨
+        </button>
+
+        <!-- Ver Tarjeta Button -->
+        <button id="tarjetaBtn" class="btn animate-entry delay-3">
+            🎁 Ver Tarjeta 🎁
+        </button>
+
+        <!-- Message Card -->
+        <div id="messageCard" class="message-card">
+            <p id="messageText" class="message-text"></p><span class="cursor" id="cursor"></span>
+            <div class="signature" id="signature">
+                Con todo mi amor,<br>
+                <span class="signature-name sheen-text">tu sobrino, Santiago Carvajal</span>
+            </div>
+        </div>
+
+        <!-- Bottom Photo -->
+        <div id="bottomPhoto" class="bottom-photo-container">
+            <img src="https://i.imgur.com/1hxALOV.jpeg" alt="Tía Eunice" class="bottom-photo">
+        </div>
+
+        <!-- Countdown Timer -->
+        <div class="countdown-section animate-entry delay-4">
+            <div class="countdown-title">Tiempo restante de tu día especial</div>
+            
+            <div id="timer" class="timer-display">
+                <div class="time-box">
+                    <span id="hours" class="time-value">00</span>
+                    <span class="time-label">Horas</span>
+                </div>
+                <div class="time-box">
+                    <span id="minutes" class="time-value">00</span>
+                    <span class="time-label">Minutos</span>
+                </div>
+                <div class="time-box">
+                    <span id="seconds" class="time-value">00</span>
+                    <span class="time-label">Segundos</span>
+                </div>
+            </div>
+            
+            <div id="finalMsg" class="final-message">
+                ¡Esperamos que hayas tenido un cumpleaños increíble, Eunice!
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            22 de Junio, 2026
+        </footer>
+
+    </div>
+
+    <script>
+        // Confetti Effect
+        function fireConfetti() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+            const colors = ['#D4A5A5', '#C5A065', '#FFFFFF', '#F9F7F2'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors,
+                    scalar: 0.8,
+                    drift: 0.5
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors,
+                    scalar: 0.8,
+                    drift: -0.5
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(fireConfetti, 500);
+        });
+
+        // Typing Animation
+        const message = "Hoy en este día que celebramos tu vida, tía Eunice, quiero decirte lo agradecido que estoy por tenerte en mi vida. Eres una luz increíble que siempre me guía y ser tu sobrino es, sin duda, uno de los regalos más grandes que he recibido.\n\nMás allá de cualquier consejo, te agradezco ese cariño incondicional que me has regalado desde siempre. No tengo palabras para explicar lo mucho que significa para mí. De manera muy especial, quiero decirte lo mucho que aprecio que seas una persona tan detallista y amorosa conmigo; muchas gracias por todo.\n\nEres una mujer admirable, un ejemplo de elegancia, bondad y fortaleza. Que este nuevo año te devuelva multiplicada toda la felicidad que siembras. Mis mayores deseos son que tengas mucha salud y lluvia de bendiciones, y que sigas cumpliendo muchísimos años más, siempre a nuestro lado.";
+        
+        const revealBtn = document.getElementById('revealBtn');
+        const tarjetaBtn = document.getElementById('tarjetaBtn');
+        const messageCard = document.getElementById('messageCard');
+        const messageText = document.getElementById('messageText');
+        const cursor = document.getElementById('cursor');
+        const signature = document.getElementById('signature');
+        const bottomPhoto = document.getElementById('bottomPhoto');
+
+        let charIndex = 0;
+        let typingSpeed = 40;
+
+        function typeWriter() {
+            if (charIndex < message.length) {
+                const char = message.charAt(charIndex);
+                if (char === '\n') {
+                    messageText.innerHTML += '<br><br>';
+                } else {
+                    messageText.innerHTML += char;
+                }
+                charIndex++;
+                setTimeout(typeWriter, typingSpeed);
+            } else {
+                cursor.style.display = 'none';
+                setTimeout(() => {
+                    signature.classList.add('visible');
+                    bottomPhoto.classList.add('visible');
+                    fireConfetti();
+                }, 500);
+            }
+        }
+
+        revealBtn.addEventListener('click', () => {
+            revealBtn.classList.add('hidden');
+            tarjetaBtn.classList.add('hidden');
+            messageCard.classList.add('visible');
+            setTimeout(typeWriter, 800);
+        });
+
+        tarjetaBtn.addEventListener('click', () => {
+            fireConfetti();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Countdown Logic
+        function updateCountdown() {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+
+            const diff = tomorrow - now;
+
+            if (diff <= 0) {
+                document.getElementById('timer').style.display = 'none';
+                document.getElementById('finalMsg').style.display = 'block';
+                return;
+            }
+
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('hours').innerText = hours < 10 ? '0' + hours : hours;
+            document.getElementById('minutes').innerText = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById('seconds').innerText = seconds < 10 ? '0' + seconds : seconds;
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
+
